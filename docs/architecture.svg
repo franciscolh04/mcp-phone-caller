@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 730" width="1200" height="730" role="img" aria-labelledby="title desc" font-family="Helvetica, Arial, sans-serif">
+  <title id="title">mcp-phone-caller architecture</title>
+  <desc id="desc">I ask Claude to book a table. Claude calls the make_call tool on a Cloudflare Worker, which starts a call in a Durable Object. The Durable Object connects live audio between the phone and Gemini Live, then returns the outcome to Claude.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-audio" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/>
+    </marker>
+    <style>
+      .box { stroke-width: 2; }
+      .name { font-size: 20px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .sub { font-size: 14px; fill: #475569; text-anchor: middle; }
+      .label { font-size: 15px; fill: #334155; }
+      .mid { text-anchor: middle; }
+      .request, .result { stroke: #334155; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .result { stroke-dasharray: 7 6; }
+      .audio { stroke: #0f766e; stroke-width: 3; fill: none; marker-start: url(#arrow-audio); marker-end: url(#arrow-audio); }
+      .badge { fill: #334155; }
+      .num { font-size: 13px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="730" rx="16" fill="#ffffff"/>
+
+  <!-- Title and legend -->
+  <text x="40" y="54" font-size="28" font-weight="700" fill="#0f172a">How the AI makes the call</text>
+  <line x1="40" y1="86" x2="80" y2="86" class="request"/>
+  <text x="90" y="91" class="label">Request</text>
+  <line x1="180" y1="86" x2="220" y2="86" class="audio"/>
+  <text x="230" y="91" class="label">Live audio</text>
+  <line x1="335" y1="86" x2="375" y2="86" class="result"/>
+  <text x="385" y="91" class="label">Result</text>
+
+  <!-- Cloudflare -->
+  <rect x="400" y="130" width="320" height="400" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <text x="420" y="159" font-size="16" font-weight="700" fill="#475569">Cloudflare</text>
+
+  <!-- Boxes -->
+  <rect x="40" y="180" width="180" height="90" rx="12" class="box" fill="#f3e8ff" stroke="#a78bfa"/>
+  <text x="130" y="220" class="name">Claude</text>
+  <text x="130" y="244" class="sub">MCP client</text>
+
+  <rect x="40" y="410" width="180" height="90" rx="12" class="box" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="130" y="462" class="name">Me</text>
+
+  <rect x="440" y="180" width="240" height="90" rx="12" class="box" fill="#dbeafe" stroke="#60a5fa"/>
+  <text x="560" y="220" class="name">Call tool</text>
+  <text x="560" y="244" class="sub">MCP server · Worker</text>
+
+  <rect x="440" y="410" width="240" height="90" rx="12" class="box" fill="#dbeafe" stroke="#60a5fa"/>
+  <text x="560" y="450" class="name">Live call bridge</text>
+  <text x="560" y="474" class="sub">One Durable Object per call</text>
+
+  <rect x="940" y="410" width="220" height="90" rx="12" class="box" fill="#ffedd5" stroke="#fb923c"/>
+  <text x="1050" y="450" class="name">Phone line</text>
+  <text x="1050" y="474" class="sub">Browser first, then Plivo</text>
+
+  <rect x="940" y="610" width="220" height="90" rx="12" class="box" fill="#ffedd5" stroke="#fb923c"/>
+  <text x="1050" y="650" class="name">My phone</text>
+  <text x="1050" y="674" class="sub">I play the restaurant</text>
+
+  <rect x="440" y="610" width="240" height="90" rx="12" class="box" fill="#dcfce7" stroke="#4ade80"/>
+  <text x="560" y="650" class="name">Gemini Live</text>
+  <text x="560" y="674" class="sub">Voice AI · European Portuguese</text>
+
+  <!-- 1 and 8: me and Claude -->
+  <line x1="90" y1="410" x2="90" y2="272" class="request"/>
+  <circle cx="58" cy="322" r="11" class="badge"/><text x="58" y="327" class="num">1</text>
+  <text x="58" y="354" class="label mid">Book</text>
+  <text x="58" y="372" class="label mid">a table</text>
+  <line x1="170" y1="270" x2="170" y2="408" class="result"/>
+  <circle cx="195" cy="322" r="11" class="badge"/><text x="195" y="327" class="num">8</text>
+  <text x="184" y="354" class="label">Tell me if</text>
+  <text x="184" y="372" class="label">it's booked</text>
+
+  <!-- 2 and 7: Claude and call tool -->
+  <line x1="220" y1="205" x2="438" y2="205" class="request"/>
+  <circle cx="262" cy="185" r="11" class="badge"/><text x="262" y="190" class="num">2</text>
+  <text x="280" y="190" class="label">make_call</text>
+  <line x1="440" y1="245" x2="222" y2="245" class="result"/>
+  <circle cx="246" cy="268" r="11" class="badge"/><text x="246" y="273" class="num">7</text>
+  <text x="264" y="273" class="label">Status + result</text>
+
+  <!-- 3 and 6: call tool and bridge -->
+  <line x1="510" y1="270" x2="510" y2="408" class="request"/>
+  <circle cx="428" cy="339" r="11" class="badge"/><text x="428" y="344" class="num">3</text>
+  <text x="446" y="344" class="label">Start</text>
+  <line x1="600" y1="410" x2="600" y2="272" class="result"/>
+  <circle cx="626" cy="339" r="11" class="badge"/><text x="626" y="344" class="num">6</text>
+  <text x="644" y="344" class="label">Outcome</text>
+
+  <!-- 4: bridge and phone line -->
+  <line x1="680" y1="432" x2="938" y2="432" class="request"/>
+  <circle cx="800" cy="411" r="11" class="badge"/><text x="800" y="416" class="num">4</text>
+  <text x="818" y="416" class="label">Dial</text>
+  <line x1="682" y1="476" x2="938" y2="476" class="audio"/>
+  <text x="830" y="500" class="label mid">Live audio</text>
+
+  <!-- phone line and my phone -->
+  <line x1="1050" y1="502" x2="1050" y2="608" class="audio"/>
+  <text x="1066" y="561" class="label">Phone call</text>
+
+  <!-- 5: bridge and Gemini -->
+  <line x1="560" y1="502" x2="560" y2="608" class="audio"/>
+  <circle cx="586" cy="566" r="11" class="badge"/><text x="586" y="571" class="num">5</text>
+  <text x="604" y="571" class="label">Hold the conversation</text>
+</svg>
